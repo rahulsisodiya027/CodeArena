@@ -472,81 +472,104 @@ io.on("connection", (socket) => {
     });
 });
 
-// Execute code using Judge0
+// Execute code using Piston
 app.post("/api/execute", async (req, res) => {
     try {
-        const { code, language } = req.body;
+        const { code, language, stdin = "" } = req.body;
 
         if (typeof code !== "string" || !code.trim()) {
             return res.status(400).json({
-                message: "Please provide code to execute.",
+                success: false,
+                error: "Please provide code to execute.",
             });
         }
 
         if (code.length > 100000) {
             return res.status(400).json({
-                message: "Code is too large.",
+                success: false,
+                error: "Code is too large.",
             });
         }
 
-        if (!SUPPORTED_LANGUAGES.includes(language)) {
+        if (language !== "cpp") {
             return res.status(400).json({
-                message: "Unsupported programming language.",
+                success: false,
+                error: "Currently, only C++ execution is supported.",
             });
         }
 
-        const judge0Url = process.env.JUDGE0_URL;
-        const judge0ApiKey = process.env.JUDGE0_API_KEY;
-
-        if (!judge0Url) {
-            return res.status(500).json({
-                message: "Judge0 is not configured. Set JUDGE0_URL in your .env file.",
+        if (typeof stdin !== "string") {
+            return res.status(400).json({
+                success: false,
+                error: "Invalid standard input.",
             });
-        }
-
-        const headers = {
-            "Content-Type": "application/json",
-        };
-
-        if (judge0ApiKey) {
-            headers["X-Auth-Token"] = judge0ApiKey;
         }
 
         const response = await axios.post(
-            `${judge0Url.replace(/\/$/, "")}/submissions?base64_encoded=false&wait=true`,
+            "http://localhost:2000/api/v2/execute",
             {
-                source_code: code,
-                language_id: LANGUAGE_IDS[language],
+                language: "c++",
+                version: "10.2.0",
+                files: [
+                    {
+                        name: "main.cpp",
+                        content: code,
+                    },
+                ],
+                stdin: stdin,
             },
             {
-                headers,
-                timeout: 30000,
+                timeout: 70000,
             }
         );
 
+        const result = response.data;
+
+        const compileOutput =
+            (result.compile?.stderr || "") +
+            (result.compile?.stdout || "");
+
+        const stdout = result.run?.stdout || "";
+        const stderr = result.run?.stderr || "";
+
+        const compilationFailed = result.compile?.code !== 0;
+        const runtimeFailed = result.run?.code !== 0;
+
         return res.json({
-            stdout: response.data.stdout || "",
-            stderr: response.data.stderr || "",
-            compile_output: response.data.compile_output || "",
-            message: response.data.message || "",
-            status: response.data.status || null,
-            time: response.data.time || null,
-            memory: response.data.memory || null,
+            success: !compilationFailed && !runtimeFailed,
+            stdout,
+            stderr,
+            compile_output: compileOutput,
+            status: compilationFailed
+                ? "Compilation Error"
+                : runtimeFailed
+                    ? "Runtime Error"
+                    : "Accepted",
+            time: result.run?.wall_time ?? null,
+            memory: result.run?.memory ?? null,
+            error: compilationFailed
+                ? compileOutput
+                : runtimeFailed
+                    ? stderr
+                    : null,
         });
+
     } catch (error) {
         console.error(
-            "Code execution error:",
+            "Piston execution error:",
             error.response?.data || error.message
         );
 
         if (error.code === "ECONNABORTED") {
             return res.status(504).json({
-                message: "Code execution timed out.",
+                success: false,
+                error: "Code execution timed out.",
             });
         }
 
         return res.status(500).json({
-            message: "Code execution failed. Check your Judge0 configuration.",
+            success: false,
+            error: "Code execution failed. Check whether Piston is running.",
         });
     }
 });
