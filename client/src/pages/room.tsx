@@ -67,7 +67,9 @@ function Room() {
             return;
         }
 
-        const socket = io("http://localhost:5000");
+   const socket = io(
+    import.meta.env.VITE_SOCKET_URL || "http://localhost:5000"
+);
         socketRef.current = socket;
 
         socket.on("connect", () => {
@@ -126,7 +128,7 @@ function Room() {
         const ydoc = new Y.Doc();
 
         const provider = new WebsocketProvider(
-            "ws://localhost:1234",
+            import.meta.env.VITE_YJS_URL || "ws://localhost:1234",
             `codearena-${roomId}`,
             ydoc
         );
