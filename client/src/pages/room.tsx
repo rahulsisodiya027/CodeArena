@@ -48,10 +48,13 @@ function Room() {
     const initializedRef = useRef(false);
 
     const [language, setLanguage] = useState("cpp");
+    const [customInput, setCustomInput] = useState("");
     const [output, setOutput] = useState(
         "Your program output will appear here."
     );
     const [isRunning, setIsRunning] = useState(false);
+    const [executionResult, setExecutionResult] =
+    useState<ExecutionResult | null>(null);
     const [isConnected, setIsConnected] = useState(false);
     const [isSynced, setIsSynced] = useState(false);
     const [participants, setParticipants] = useState<Participant[]>([]);
@@ -217,16 +220,18 @@ ydoc.on("update", handleYjsUpdate);
         }
 
         setIsRunning(true);
-        setOutput("Running your code...\nPlease wait.");
+setExecutionResult(null);
+setOutput("Running your code...\nPlease wait.");
 
         try {
             const response = await API.post<ExecutionResult>("/execute", {
                 code,
                 language,
-                stdin: "",
+               stdin: customInput,
             });
 
             const result = response.data;
+            setExecutionResult(result);
 
             if (!result.success) {
                 setOutput(result.error || "Code execution failed.");
@@ -262,13 +267,15 @@ ydoc.on("update", handleYjsUpdate);
                 lines.push("Program produced no output.", "");
             }
 
+          
             if (result.time != null) {
-                lines.push(`Execution Time: ${result.time} seconds`);
-            }
+    lines.push(`Execution Time: ${result.time} ms`);
+}
 
-            if (result.memory != null) {
-                lines.push(`Memory Used: ${result.memory} KB`);
-            }
+if (result.memory != null) {
+    const memoryMB = (result.memory / (1024 * 1024)).toFixed(2);
+    lines.push(`Memory Used: ${memoryMB} MB`);
+}
 
             setOutput(lines.join("\n").trim());
         } catch (error: unknown) {
@@ -463,25 +470,134 @@ ydoc.on("update", handleYjsUpdate);
                             {isRunning ? "⏳ Running..." : "▶ Run Code"}
                         </button>
                     </div>
+  <div className="custom-input-section">
+    <label htmlFor="custom-input">CUSTOM INPUT (STDIN)</label>
+    <textarea
+        id="custom-input"
+        value={customInput}
+        onChange={(event) => setCustomInput(event.target.value)}
+        placeholder="Enter your input here..."
+        rows={5}
+        disabled={isRunning}
+    />
+</div>
+                 <section className="output-section">
+    <div className="output-header">
+        <div className="output-title">
+            <span>TERMINAL</span>
+            <span className="terminal-subtitle">/ OUTPUT</span>
+        </div>
 
-                    <section className="output-section">
-                        <div className="output-header">
-                            <span>TERMINAL / OUTPUT</span>
+        <div className="output-actions">
+            {executionResult && (
+                <span
+                    className={`status-badge ${
+                        executionResult.status === "Accepted"
+                            ? "status-accepted"
+                            : "status-error"
+                    }`}
+                >
+                    {executionResult.status || "Execution Failed"}
+                </span>
+            )}
 
-                            <button
-                                onClick={() =>
-                                    setOutput(
-                                        "Your program output will appear here."
-                                    )
-                                }
-                                disabled={isRunning}
-                            >
-                                Clear
-                            </button>
+            <button
+                onClick={() => {
+                    setOutput("Your program output will appear here.");
+                    setExecutionResult(null);
+                }}
+                disabled={isRunning}
+            >
+                Clear Output
+            </button>
+        </div>
+    </div>
+
+    {executionResult && (
+        <div className="execution-metrics">
+            <div className="metric-item">
+                <span className="metric-label">Execution Time</span>
+                <span className="metric-value">
+                    {executionResult.time != null
+                        ? `${executionResult.time} ms`
+                        : "N/A"}
+                </span>
+            </div>
+
+            <div className="metric-item">
+                <span className="metric-label">Memory</span>
+                <span className="metric-value">
+                    {executionResult.memory != null
+                        ? `${(executionResult.memory / (1024 * 1024)).toFixed(2)} MB`
+                        : "N/A"}
+                </span>
+            </div>
+        </div>
+    )}
+
+    <div className="output-body">
+        {isRunning ? (
+            <div className="output-placeholder">
+                Running your code... Please wait.
+            </div>
+        ) : executionResult ? (
+            <>
+                {executionResult.stdout && (
+                    <div className="output-block">
+                        <div className="output-label">STANDARD OUTPUT</div>
+                        <pre className="output-content">
+                            {executionResult.stdout}
+                        </pre>
+                    </div>
+                )}
+
+                {executionResult.stderr && (
+                    <div className="output-block">
+                        <div className="output-label error-label">
+                            RUNTIME ERROR
                         </div>
+                        <pre className="output-content error-content">
+                            {executionResult.stderr}
+                        </pre>
+                    </div>
+                )}
 
-                        <pre className="output-content">{output}</pre>
-                    </section>
+                {executionResult.compile_output && (
+                    <div className="output-block">
+                        <div className="output-label error-label">
+                            COMPILATION ERROR
+                        </div>
+                        <pre className="output-content error-content">
+                            {executionResult.compile_output}
+                        </pre>
+                    </div>
+                )}
+
+                {executionResult.error && (
+                    <div className="output-block">
+                        <div className="output-label error-label">
+                            EXECUTION ERROR
+                        </div>
+                        <pre className="output-content error-content">
+                            {executionResult.error}
+                        </pre>
+                    </div>
+                )}
+
+                {!executionResult.stdout &&
+                    !executionResult.stderr &&
+                    !executionResult.compile_output &&
+                    !executionResult.error && (
+                        <div className="output-placeholder">
+                            Program produced no output.
+                        </div>
+                    )}
+            </>
+        ) : (
+            <pre className="output-content">{output}</pre>
+        )}
+    </div>
+</section>  
                 </section>
             </main>
         </div>

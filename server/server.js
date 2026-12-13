@@ -39,14 +39,27 @@ int main() {
 // In-memory room cache
 const rooms = new Map();
 
-// Supported languages
-const SUPPORTED_LANGUAGES = ["cpp", "javascript", "python"];
 
-const LANGUAGE_IDS = {
-    cpp: 54,
-    javascript: 63,
-    python: 71,
+// Supported languages
+const PISTON_CONFIG = {
+    cpp: {
+        language: "c++",
+        version: "10.2.0",
+        filename: "main.cpp",
+    },
+    javascript: {
+        language: "javascript",
+        version: "20.11.1",
+        filename: "main.js",
+    },
+    python: {
+        language: "python",
+        version: "3.12.0",
+        filename: "main.py",
+    },
 };
+
+const SUPPORTED_LANGUAGES = Object.keys(PISTON_CONFIG);
 
 // Validate room IDs
 function isValidRoomId(roomId) {
@@ -491,12 +504,14 @@ app.post("/api/execute", async (req, res) => {
             });
         }
 
-        if (language !== "cpp") {
-            return res.status(400).json({
-                success: false,
-                error: "Currently, only C++ execution is supported.",
-            });
-        }
+       const runtime = PISTON_CONFIG[language];
+
+if (!runtime) {
+    return res.status(400).json({
+        success: false,
+        error: "Unsupported programming language.",
+    });
+}
 
         if (typeof stdin !== "string") {
             return res.status(400).json({
@@ -507,17 +522,17 @@ app.post("/api/execute", async (req, res) => {
 
         const response = await axios.post(
             "http://localhost:2000/api/v2/execute",
-            {
-                language: "c++",
-                version: "10.2.0",
-                files: [
-                    {
-                        name: "main.cpp",
-                        content: code,
-                    },
-                ],
-                stdin: stdin,
-            },
+          {
+    language: runtime.language,
+    version: runtime.version,
+    files: [
+        {
+            name: runtime.filename,
+            content: code,
+        },
+    ],
+    stdin: stdin,
+},
             {
                 timeout: 70000,
             }
@@ -532,8 +547,11 @@ app.post("/api/execute", async (req, res) => {
         const stdout = result.run?.stdout || "";
         const stderr = result.run?.stderr || "";
 
-        const compilationFailed = result.compile?.code !== 0;
-        const runtimeFailed = result.run?.code !== 0;
+       const compilationFailed =
+    result.compile != null && result.compile.code !== 0;
+
+const runtimeFailed =
+    result.run != null && result.run.code !== 0;
 
         return res.json({
             success: !compilationFailed && !runtimeFailed,
