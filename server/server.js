@@ -491,10 +491,12 @@ io.on("connection", (socket) => {
 });
 
 // Execute code using Piston
+// Execute code using Judge0
 app.post("/api/execute", async (req, res) => {
     try {
         const { code, language, stdin = "" } = req.body;
 
+        // Validate code
         if (typeof code !== "string" || !code.trim()) {
             return res.status(400).json({
                 success: false,
@@ -509,14 +511,21 @@ app.post("/api/execute", async (req, res) => {
             });
         }
 
-       const runtime = PISTON_CONFIG[language];
+        // Judge0 language IDs
+        const languageIds = {
+            cpp: 105,
+            javascript: 97,
+            python: 100,
+        };
 
-if (!runtime) {
-    return res.status(400).json({
-        success: false,
-        error: "Unsupported programming language.",
-    });
-}
+        const languageId = languageIds[language];
+
+        if (!languageId) {
+            return res.status(400).json({
+                success: false,
+                error: "Unsupported programming language.",
+            });
+        }
 
         if (typeof stdin !== "string") {
             return res.status(400).json({
@@ -525,61 +534,48 @@ if (!runtime) {
             });
         }
 
+        // Submit code to Judge0
         const response = await axios.post(
-            process.env.PISTON_URL || "http://localhost:2000/api/v2/execute",
-          {
-    language: runtime.language,
-    version: runtime.version,
-    files: [
-        {
-            name: runtime.filename,
-            content: code,
-        },
-    ],
-    stdin: stdin,
-},
+            `${process.env.JUDGE0_URL || "https://ce.judge0.com"}/submissions?base64_encoded=false&wait=true`,
+            {
+                language_id: languageId,
+                source_code: code,
+                stdin: stdin,
+            },
             {
                 timeout: 70000,
+                headers: {
+                    "Content-Type": "application/json",
+                },
             }
         );
 
         const result = response.data;
 
-        const compileOutput =
-            (result.compile?.stderr || "") +
-            (result.compile?.stdout || "");
+        const status = result.status?.description || "Unknown";
 
-        const stdout = result.run?.stdout || "";
-        const stderr = result.run?.stderr || "";
+        const stdout = result.stdout || "";
+        const stderr = result.stderr || "";
+        const compileOutput = result.compile_output || "";
 
-       const compilationFailed =
-    result.compile != null && result.compile.code !== 0;
-
-const runtimeFailed =
-    result.run != null && result.run.code !== 0;
+        const success = result.status?.id === 3;
 
         return res.json({
-            success: !compilationFailed && !runtimeFailed,
+            success,
             stdout,
             stderr,
             compile_output: compileOutput,
-            status: compilationFailed
-                ? "Compilation Error"
-                : runtimeFailed
-                    ? "Runtime Error"
-                    : "Accepted",
-            time: result.run?.wall_time ?? null,
-            memory: result.run?.memory ?? null,
-            error: compilationFailed
-                ? compileOutput
-                : runtimeFailed
-                    ? stderr
-                    : null,
+            status,
+            time: result.time ?? null,
+            memory: result.memory ?? null,
+            error: success
+                ? null
+                : compileOutput || stderr || result.message || status,
         });
 
     } catch (error) {
         console.error(
-            "Piston execution error:",
+            "Judge0 execution error:",
             error.response?.data || error.message
         );
 
@@ -592,7 +588,7 @@ const runtimeFailed =
 
         return res.status(500).json({
             success: false,
-            error: "Code execution failed. Check whether Piston is running.",
+            error: "Code execution failed. Check the Judge0 service.",
         });
     }
 });
