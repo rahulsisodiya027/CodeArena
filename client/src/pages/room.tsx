@@ -575,16 +575,18 @@ if (result.memory != null) {
                     </div>
                 )}
 
-                {executionResult.error && (
-                    <div className="output-block">
-                        <div className="output-label error-label">
-                            EXECUTION ERROR
-                        </div>
-                        <pre className="output-content error-content">
-                            {executionResult.error}
-                        </pre>
-                    </div>
-                )}
+                {executionResult.error &&
+    !executionResult.stderr &&
+    !executionResult.compile_output && (
+        <div className="output-block">
+            <div className="output-label error-label">
+                EXECUTION ERROR
+            </div>
+            <pre className="output-content error-content">
+                {executionResult.error}
+            </pre>
+        </div>
+    )}
 
                 {!executionResult.stdout &&
                     !executionResult.stderr &&
