@@ -323,7 +323,23 @@ if (result.memory != null) {
                     className="room-logo"
                     onClick={() => navigate("/")}
                 >
-                    <span>&lt;/&gt;</span> CodeArena
+                    <span className="room-logo-icon">
+    <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d="m8 7-5 5 5 5" />
+        <path d="m16 7 5 5-5 5" />
+        <path d="m14 4-4 16" />
+    </svg>
+</span>
+<span className="room-logo-text">CodeArena</span>
                 </button>
 
                 <div className="room-info">
