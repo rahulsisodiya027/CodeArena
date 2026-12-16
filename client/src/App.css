@@ -484,5 +484,21 @@ footer p {
     color: #aaa8bd;
 }
 
+.logout-button {
+    margin-left: 16px;
+    padding: 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
 
+.logout-button:hover {
+    background: #ef4444;
+    color: white;
+}
 

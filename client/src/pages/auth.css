@@ -1,0 +1,218 @@
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    position: relative;
+    overflow: hidden;
+    background: #0b0b12;
+}
+
+.auth-glow {
+    position: absolute;
+    width: 550px;
+    height: 550px;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #713de0;
+    filter: blur(180px);
+    opacity: 0.18;
+    pointer-events: none;
+}
+
+.welcome-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 460px;
+    padding: 48px 42px;
+    border: 1px solid #302a43;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #191725, #101019);
+    text-align: center;
+    box-shadow: 0 25px 80px #00000050;
+}
+
+.welcome-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-bottom: 38px;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.welcome-badge {
+    display: inline-block;
+    padding: 9px 13px;
+    border: 1px solid #403356;
+    border-radius: 30px;
+    background: #211a30;
+    color: #c4b5fd;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 1.2px;
+}
+
+.welcome-card h1 {
+    margin: 25px 0 13px;
+    font-size: 32px;
+    letter-spacing: -1.2px;
+    color: #f5f3ff;
+}
+
+.welcome-card h1 span {
+    color: #a78bfa;
+}
+
+.welcome-description {
+    margin: 0 auto;
+    color: #a6a5b7;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.welcome-actions {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.auth-primary-button,
+.auth-secondary-button,
+.guest-button {
+    width: 100%;
+    min-height: 49px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.auth-primary-button {
+    border: 1px solid #a78bfa;
+    background: #8b5cf6;
+    color: white;
+}
+
+.auth-primary-button:hover {
+    background: #7c3aed;
+    transform: translateY(-2px);
+}
+
+.auth-secondary-button {
+    border: 1px solid #51436f;
+    background: #241e35;
+    color: #e9ddff;
+}
+
+.auth-secondary-button:hover {
+    background: #302546;
+}
+
+.welcome-divider {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 5px 0;
+    color: #77758a;
+    font-size: 10px;
+}
+
+.welcome-divider::before,
+.welcome-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #343143;
+}
+
+.guest-button {
+    border: 1px solid #343143;
+    background: transparent;
+    color: #c4c3d4;
+}
+
+.guest-button:hover {
+    border-color: #8b5cf6;
+    color: white;
+}
+
+.welcome-footer {
+    margin: 30px 0 0;
+    color: #77758a;
+    font-size: 10px;
+}
+
+@media (max-width: 480px) {
+    .welcome-card {
+        padding: 38px 23px;
+    }
+
+    .welcome-card h1 {
+        font-size: 27px;
+    }
+}
+
+.auth-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid #363447;
+    border-radius: 9px;
+    outline: none;
+    background: #0d0d15;
+    color: #ffffff;
+    font-size: 13px;
+    transition: border-color 0.2s;
+}
+
+.auth-input::placeholder {
+    color: #77758a;
+}
+
+.auth-input:focus {
+    border-color: #8b5cf6;
+}
+
+.auth-error {
+    margin: 0;
+    color: #f87171;
+    font-size: 12px;
+    text-align: left;
+}
+
+.auth-primary-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.auth-switch {
+    margin-top: 25px;
+    color: #aaa8bd;
+    font-size: 12px;
+}
+
+.auth-switch a {
+    color: #c4b5fd;
+    font-weight: 700;
+}
+
+.auth-switch a:hover {
+    color: #a78bfa;
+}
+
+.auth-back {
+    display: inline-block;
+    margin-top: 18px;
+    color: #89879d;
+    font-size: 11px;
+}
+
+.auth-back:hover {
+    color: #c4b5fd;
+}

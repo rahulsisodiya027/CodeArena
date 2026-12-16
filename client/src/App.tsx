@@ -1,6 +1,9 @@
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Room from "./pages/room";
+import Welcome from "./pages/Welcome";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
 
 
 import { useEffect, useState } from "react";
@@ -37,11 +40,17 @@ function Home() {
 
         window.location.href = `/room/${encodeURIComponent(id)}`;
     }
+function handleLogout() {
+    localStorage.removeItem("codearena_token");
+    localStorage.removeItem("codearena_user");
+    localStorage.removeItem("codearena_guest");
 
+    window.location.href = "/";
+}
     return (
         <div className="app">
             <nav className="navbar">
-                <a className="logo" href="/">
+                <a className="logo" href="/home">
                     <span className="logo-icon">&lt;/&gt;</span>
                     CodeArena
                 </a>
@@ -53,13 +62,24 @@ function Home() {
                 </div>
 
                 <div className="nav-status">
-                    <span className="status-dot"></span>
-                    {backendStatus === "Backend disconnected"
-                        ? "Offline"
-                        : backendStatus === "Connecting..."
-                          ? "Connecting"
-                          : "System Online"}
-                </div>
+    <span className="status-dot"></span>
+
+    {backendStatus === "Backend disconnected"
+        ? "Offline"
+        : backendStatus === "Connecting..."
+          ? "Connecting"
+          : "System Online"}
+
+    {(localStorage.getItem("codearena_token") ||
+        localStorage.getItem("codearena_guest")) && (
+        <button
+            className="logout-button"
+            onClick={handleLogout}
+        >
+            Logout
+        </button>
+    )}
+</div>
             </nav>
 
             <main>
@@ -200,7 +220,7 @@ function Home() {
             </main>
 
             <footer>
-                <a className="logo footer-logo" href="/">
+                <a className="logo footer-logo" href="/home">
                     <span className="logo-icon">&lt;/&gt;</span>
                     CodeArena
                 </a>
@@ -210,14 +230,17 @@ function Home() {
                 <span>Built with React and Node.js</span>
             </footer>
         </div>
+        
     );
 }
-
 function App() {
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<Welcome />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/home" element={<Home />} />
                 <Route path="/room/:roomId" element={<Room />} />
             </Routes>
         </BrowserRouter>

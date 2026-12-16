@@ -29,7 +29,7 @@ const io = new Server(server, {
 app.use(cors(corsOptions));
 
 app.use(express.json({ limit: "1mb" }));
-
+app.use("/api/auth", require("./routes/auth"));
 const PORT = process.env.PORT || 5000;
 
 // Default code for a new room
